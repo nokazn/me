@@ -92,7 +92,43 @@ fn track_to_info(track: &SpotifyTrack, played_at: Option<String>) -> TrackInfo {
     }
 }
 
-async fn refresh_access_token(env: &Env) -> Result<String> {
+#[derive(Deserialize)]
+struct TokenErrorResponse {
+    error: String,
+}
+
+#[derive(Debug)]
+pub enum SpotifyError {
+    /// The refresh token was revoked or expired; only a manual re-authorization recovers it.
+    ReauthorizationRequired,
+    Upstream(String),
+}
+
+impl SpotifyError {
+    pub fn code(&self) -> &'static str {
+        match self {
+            Self::ReauthorizationRequired => "spotify_reauthorization_required",
+            Self::Upstream(_) => "spotify_upstream_error",
+        }
+    }
+}
+
+impl std::fmt::Display for SpotifyError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ReauthorizationRequired => write!(f, "Spotify refresh token was revoked"),
+            Self::Upstream(message) => write!(f, "{message}"),
+        }
+    }
+}
+
+impl From<Error> for SpotifyError {
+    fn from(error: Error) -> Self {
+        Self::Upstream(error.to_string())
+    }
+}
+
+async fn refresh_access_token(env: &Env) -> std::result::Result<String, SpotifyError> {
     let client_id = env.secret("SPOTIFY_CLIENT_ID")?.to_string();
     let client_secret = env.secret("SPOTIFY_CLIENT_SECRET")?.to_string();
     let refresh_token = env.secret("SPOTIFY_REFRESH_TOKEN")?.to_string();
@@ -114,11 +150,16 @@ async fn refresh_access_token(env: &Env) -> Result<String> {
 
     let mut response = Fetch::Request(request).send().await?;
     if response.status_code() != 200 {
+        let status = response.status_code();
         let text = response.text().await.unwrap_or_default();
-        return Err(Error::RustError(format!(
-            "Token refresh failed ({}): {}",
-            response.status_code(),
-            text
+        let is_revoked = status == 400
+            && serde_json::from_str::<TokenErrorResponse>(&text)
+                .is_ok_and(|body| body.error == "invalid_grant");
+        if is_revoked {
+            return Err(SpotifyError::ReauthorizationRequired);
+        }
+        return Err(SpotifyError::Upstream(format!(
+            "Token refresh failed ({status}): {text}"
         )));
     }
 
@@ -193,7 +234,7 @@ async fn fetch_recently_played(access_token: &str) -> Result<Vec<TrackInfo>> {
     Ok(tracks)
 }
 
-pub async fn fetch_activity(env: &Env) -> Result<SpotifyActivity> {
+pub async fn fetch_activity(env: &Env) -> std::result::Result<SpotifyActivity, SpotifyError> {
     let access_token = refresh_access_token(env).await?;
 
     let (currently_playing, recently_played) = (

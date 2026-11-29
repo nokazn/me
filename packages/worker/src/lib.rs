@@ -21,6 +21,18 @@ fn cors_preflight(env: &Env) -> Result<Response> {
     Ok(Response::empty()?.with_headers(headers).with_status(204))
 }
 
+// Always JSON with an explicit Content-Type: browsers try to parse typeless bodies as XML.
+// Cached briefly so a revoked token does not hit the Spotify token endpoint on every request.
+fn error_response(env: &Env, error: &spotify::SpotifyError) -> Result<Response> {
+    let body = serde_json::json!({ "error": error.code() }).to_string();
+
+    let headers = cors_headers(env)?;
+    headers.set("Content-Type", "application/json")?;
+    headers.set("Cache-Control", "public, max-age=30")?;
+
+    Ok(Response::ok(body)?.with_headers(headers).with_status(502))
+}
+
 #[event(fetch)]
 async fn main(req: Request, env: Env, _ctx: Context) -> Result<Response> {
     if req.method() == Method::Options {
@@ -31,10 +43,7 @@ async fn main(req: Request, env: Env, _ctx: Context) -> Result<Response> {
         Ok(activity) => activity,
         Err(e) => {
             console_error!("Spotify API error: {e:?}");
-            let mut response = Response::error(format!("Spotify API error: {e}"), 502)?;
-            let headers = cors_headers(&env)?;
-            response = response.with_headers(headers);
-            return Ok(response);
+            return error_response(&env, &e);
         }
     };
 

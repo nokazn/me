@@ -63,3 +63,18 @@ update-npm:
 # Get Spotify refresh token via OAuth (requires CLIENT_ID and CLIENT_SECRET)
 spotify-token client_id="" client_secret="":
   bun scripts/get-spotify-token.mts "{{client_id}}" "{{client_secret}}"
+
+# Put SPOTIFY_* in packages/worker/.dev.vars to the production Worker as secrets
+worker-secrets:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  cd packages/worker
+  while IFS= read -r line; do
+    key="${line%%=*}"
+    value="${line#*=}"
+    if [[ -z "${value}" ]]; then
+      echo "${key} is empty in .dev.vars" >&2
+      exit 1
+    fi
+    printf '%s' "${value}" | pnpm exec wrangler secret put "${key}"
+  done < <(grep '^SPOTIFY_' .dev.vars)

@@ -11,8 +11,8 @@
 
 const [clientId, clientSecret] = (() => {
   const args = process.argv.slice(2);
-  const id = args[0] || process.env['SPOTIFY_CLIENT_ID'];
-  const secret = args[1] || process.env['SPOTIFY_CLIENT_SECRET'];
+  const id = args[0] || process.env["SPOTIFY_CLIENT_ID"];
+  const secret = args[1] || process.env["SPOTIFY_CLIENT_SECRET"];
   if (!id) {
     console.error("Error: CLIENT_ID is required (arg or SPOTIFY_CLIENT_ID env var)");
     process.exit(1);
@@ -28,11 +28,12 @@ const PORT = 8888;
 const REDIRECT_URI = `http://127.0.0.1:${PORT}/callback`;
 const SCOPE = "user-read-currently-playing user-read-recently-played";
 
-const authUrl = `https://accounts.spotify.com/authorize`
-  + `?client_id=${clientId}`
-  + `&response_type=code`
-  + `&redirect_uri=${encodeURIComponent(REDIRECT_URI)}`
-  + `&scope=${encodeURIComponent(SCOPE)}`;
+const authUrl =
+  `https://accounts.spotify.com/authorize` +
+  `?client_id=${clientId}` +
+  `&response_type=code` +
+  `&redirect_uri=${encodeURIComponent(REDIRECT_URI)}` +
+  `&scope=${encodeURIComponent(SCOPE)}`;
 
 console.log(`1. Redirect URI to register in Spotify Dashboard:\n   ${REDIRECT_URI}\n`);
 console.log("2. Opening Spotify auth page in browser...");
@@ -58,10 +59,9 @@ const code = await new Promise<string>((resolve, reject) => {
       if (code) {
         server.stop();
         resolve(code);
-        return new Response(
-          "<h1>OK</h1><p>Authorization successful. You can close this tab.</p>",
-          { headers: { "Content-Type": "text/html; charset=utf-8" } },
-        );
+        return new Response("<h1>OK</h1><p>Authorization successful. You can close this tab.</p>", {
+          headers: { "Content-Type": "text/html; charset=utf-8" },
+        });
       }
 
       return new Response("Not found", { status: 404 });
@@ -93,12 +93,13 @@ if (!tokenData["refresh_token"]) {
 }
 
 const devVarsPath = "packages/worker/.dev.vars";
-const devVarsContent = [
-  `SPOTIFY_CLIENT_ID=${clientId}`,
-  `SPOTIFY_CLIENT_SECRET=${clientSecret}`,
-  `SPOTIFY_REFRESH_TOKEN=${tokenData["refresh_token"]}`,
-  `ALLOWED_ORIGIN=http://localhost:5173`,
-].join("\n") + "\n";
+const devVarsContent =
+  [
+    `SPOTIFY_CLIENT_ID=${clientId}`,
+    `SPOTIFY_CLIENT_SECRET=${clientSecret}`,
+    `SPOTIFY_REFRESH_TOKEN=${tokenData["refresh_token"]}`,
+    `ALLOWED_ORIGIN=http://localhost:5173`,
+  ].join("\n") + "\n";
 
 await Bun.write(devVarsPath, devVarsContent);
 

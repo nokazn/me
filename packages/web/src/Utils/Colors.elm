@@ -1,21 +1,39 @@
-module Utils.Colors exposing (colors)
+module Utils.Colors exposing (Color, colors)
 
 import Css
 
 
+type alias Color =
+    Css.ColorValue Css.NonMixable
+
+
+
+-- The palette lives in styles.css so that it can follow `prefers-color-scheme`.
+
+
+cssVariable : String -> Color
+cssVariable name =
+    let
+        base : Color
+        base =
+            Css.transparent
+    in
+    { base | value = "var(--color-" ++ name ++ ")" }
+
+
 colors :
-    { link : Css.Color
-    , linkVisited : Css.Color
-    , border : Css.Color
-    , card : Css.Color
-    , text : Css.Color
-    , text2 : Css.Color
+    { link : Color
+    , linkVisited : Color
+    , border : Color
+    , card : Color
+    , text : Color
+    , text2 : Color
     }
 colors =
-    { link = Css.hex "edd374"
-    , linkVisited = Css.hex "edab74"
-    , border = Css.hex "828685"
-    , card = Css.hex "1e1e1e"
-    , text = Css.hex "f2f2f2"
-    , text2 = Css.hex "c1c1c1"
+    { link = cssVariable "link"
+    , linkVisited = cssVariable "link-visited"
+    , border = cssVariable "border"
+    , card = cssVariable "card"
+    , text = cssVariable "text"
+    , text2 = cssVariable "text2"
     }

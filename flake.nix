@@ -21,7 +21,6 @@
         name = "nokazn.me";
         buildInputs = with pkgs ; [
           bun
-          oxfmt
           nixpkgs-fmt
           just
         ];

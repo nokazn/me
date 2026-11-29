@@ -32,7 +32,7 @@ fmt-nix *flags:
   find . -type f -iname '*.nix' |  grep -v 'node_modules' | xargs nixpkgs-fmt {{flags}}
 
 fmt-oxfmt *flags:
-  oxfmt {{flags}}
+  pnpm exec oxfmt {{flags}}
 
 fix:
   pnpm run fix

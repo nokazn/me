@@ -2,9 +2,9 @@
 
 let
   deps = with pkgs; [
-    nodejs
+    nodejs_26
     elm2nix
-    nodePackages.pnpm
+    pnpm
     elmPackages.elm
   ];
   devDeps = with pkgs; [
@@ -14,7 +14,7 @@ let
     elmPackages.elm-review
     elmPackages.elm-json
   ];
-  bin = with pkgs; with nodePackages; [
+  bin = with pkgs; [
     (writeScriptBin "check" ''
       ${pnpm}/bin/pnpm run -r check
       ${pnpm}/bin/pnpm run -r test
@@ -53,7 +53,7 @@ rec {
 
       configurePhase = pkgs.elmPackages.fetchElmDeps {
         elmPackages = import ./elm-srcs.nix;
-        elmVersion = "0.19.1";
+        elmVersion = "0.19.2";
         registryDat = ./registry.dat;
       };
 

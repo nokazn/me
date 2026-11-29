@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "elm-debug-transformer": "1.2.1",
-    "elm-tooling": "1.15.1",
+    "elm-tooling": "1.21.0",
     "vite": "^5.1.5",
     "vite-plugin-elm": "^3.0.0"
   }

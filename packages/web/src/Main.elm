@@ -194,20 +194,12 @@ view model =
                           , text = "Keybase"
                           , target = Just "_blank"
                           }
-                        , { href = appendUsername "https://www.reddit.com/user/"
-                          , text = "Reddit"
-                          , target = Just "_blank"
-                          }
                         , { href = appendUsername "https://scrapbox.io/"
                           , text = "Scrapbox"
                           , target = Just "_blank"
                           }
                         , { href = appendUsername "https://github.com/"
                           , text = "GitHub"
-                          , target = Just "_blank"
-                          }
-                        , { href = appendUsername "https://gitlab.com/"
-                          , text = "GitLab"
                           , target = Just "_blank"
                           }
                         , { href = appendUsername "https://soundcloud.com/"

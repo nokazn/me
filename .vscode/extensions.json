@@ -1,8 +1,3 @@
 {
-  "recommendations": [
-    "sbrink.elm",
-    "necinc.elmmet",
-    "b4dm4n.nixpkgs-fmt",
-    "rust-lang.rust-analyzer"
-  ]
+  "recommendations": ["sbrink.elm", "necinc.elmmet", "b4dm4n.nixpkgs-fmt", "rust-lang.rust-analyzer", "oxc.oxc-vscode"]
 }

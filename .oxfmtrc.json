@@ -1,0 +1,17 @@
+{
+  "printWidth": 120,
+  "ignorePatterns": [
+    "**/*.html",
+    "**/*.css",
+    "**/*.webmanifest",
+    "**/pnpm-lock.yaml",
+    "**/elm.json",
+    "**/elm-tooling.json",
+    "**/elm-stuff",
+    "**/dist",
+    "**/target",
+    "**/.wrangler",
+    ".direnv",
+    "flake.lock"
+  ]
+}

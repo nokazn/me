@@ -18,11 +18,11 @@ fmt check="":
   if [[ "{{check}}" == "--check" ]]; then \
     just fmt-rust --check; \
     just fmt-nix --check; \
-    just fmt-dprint --diff; \
+    just fmt-oxfmt --check; \
   else \
     just fmt-rust; \
     just fmt-nix; \
-    just fmt-dprint; \
+    just fmt-oxfmt; \
   fi
 
 fmt-rust *flags:
@@ -31,8 +31,8 @@ fmt-rust *flags:
 fmt-nix *flags:
   find . -type f -iname '*.nix' |  grep -v 'node_modules' | xargs nixpkgs-fmt {{flags}}
 
-fmt-dprint *flags:
-    dprint fmt {{flags}}
+fmt-oxfmt *flags:
+  oxfmt {{flags}}
 
 fix:
   pnpm run fix

@@ -47,8 +47,7 @@ async fn main(req: Request, env: Env, _ctx: Context) -> Result<Response> {
         }
     };
 
-    let json =
-        serde_json::to_string(&activity).map_err(|e| Error::RustError(e.to_string()))?;
+    let json = serde_json::to_string(&activity).map_err(|e| Error::RustError(e.to_string()))?;
 
     let headers = cors_headers(&env)?;
     headers.set("Content-Type", "application/json")?;
